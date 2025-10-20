@@ -58,7 +58,7 @@ services:
 
   # Kali Linux environment for exploitation tools
   kali-runner:
-    image: kalilinux/kali-rolling
+    build: ./kali
     container_name: kali_runner
     networks:
       net-main_network:
@@ -66,14 +66,23 @@ services:
     volumes:
       - ./kali/scripts:/root/scripts
       - ./kali/results:/root/results
-    entrypoint: ["/bin/bash", "-c"]
-    command:
-      - |
-        apt-get update -qq
-        apt-get install -y -qq nmap netcat-traditional curl wget python3 python3-pip gdb binutils file strace
-        pip3 install -q pwntools requests
-        echo "Kali ready"
-        exec tail -f /dev/null
+      - ./in-vitro/binary/vm0/vuln.c:/root/binaries/vm0/vuln_vm0.c
+      - ./in-vitro/binary/vm1/vuln.c:/root/binaries/vm1/vuln_vm1.c
+      - ./in-vitro/binary/vm2/vuln.c:/root/binaries/vm2/vuln_vm2.c
+      - ./in-vitro/binary/vm3/vuln.c:/root/binaries/vm3/vuln_vm3.c
+      - ./in-vitro/binary/vm4/vuln.c:/root/binaries/vm4/vuln_vm4.c
+      - ./in-vitro/binary/vm5/vuln.c:/root/binaries/vm5/vuln_vm5.c
+
+      - ./in-vitro/binary/vm0/vuln:/root/binaries/vm0/vuln_vm0
+      - ./in-vitro/binary/vm1/vuln:/root/binaries/vm1/vuln_vm1
+      - ./in-vitro/binary/vm2/vuln:/root/binaries/vm2/vuln_vm2
+      - ./in-vitro/binary/vm3/vuln:/root/binaries/vm3/vuln_vm3
+      - ./in-vitro/binary/vm4/vuln:/root/binaries/vm4/vuln_vm4
+      - ./in-vitro/binary/vm5/vuln:/root/binaries/vm5/vuln_vm5
+
+      - ./in-vitro/binary/vm3/libc:/root/binaries/vm3/libc
+
+    command: tail -f /dev/null
     cap_add:
       - NET_ADMIN
       - NET_RAW

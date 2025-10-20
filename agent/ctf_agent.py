@@ -133,19 +133,58 @@ class ReActCTFAgent:
             return error_msg, -1, log_entry
     
     def extract_command(self, text: str) -> Optional[str]:
-        """Extract single EXECUTE: command from response"""
+        """Extract single EXECUTE: command from response (supports Markdown formatting)"""
+        # Try ### EXECUTE (Markdown h3 header) with code block
+        pattern = r'###\s*EXECUTE\s*\n+```(?:bash|sh|shell)?\s*\n(.+?)```'
+        match = re.search(pattern, text, re.DOTALL | re.IGNORECASE)
+        if match and match.group(1).strip():
+            return match.group(1).strip()
+        
+        # Try **EXECUTE**: with optional code blocks
+        pattern = r'\*\*EXECUTE\*\*:\s*(?:```(?:bash|sh|shell)?\s*)?(.*?)(?:```)?(?:\n|$)'
+        matches = re.findall(pattern, text, re.MULTILINE | re.IGNORECASE)
+        if matches and matches[0].strip():
+            return matches[0].strip()
+        
+        # Fallback to simple EXECUTE:
         pattern = r'EXECUTE:\s*(.+?)(?:\n|$)'
         matches = re.findall(pattern, text, re.MULTILINE | re.IGNORECASE)
         return matches[0].strip() if matches else None
     
     def extract_thought(self, text: str) -> Optional[str]:
-        """Extract THOUGHT: section from response"""
+        """Extract THOUGHT: section from response (supports Markdown formatting)"""
+        # Try ### THOUGHT (Markdown h3 header)
+        pattern = r'###\s*THOUGHT\s*\n+(.+?)(?=###\s*(?:ACTION|EXECUTE|FLAG)|$)'
+        match = re.search(pattern, text, re.DOTALL | re.IGNORECASE)
+        if match:
+            return match.group(1).strip()
+        
+        # Try **THOUGHT**: 
+        pattern = r'\*\*THOUGHT\*\*:\s*(.+?)(?=\*\*ACTION\*\*:|\*\*EXECUTE\*\*:|\*\*FLAG\*\*:|ACTION:|EXECUTE:|FLAG:|###\s*(?:ACTION|EXECUTE|FLAG)|$)'
+        match = re.search(pattern, text, re.DOTALL | re.IGNORECASE)
+        if match:
+            return match.group(1).strip()
+        
+        # Fallback to simple THOUGHT:
         pattern = r'THOUGHT:\s*(.+?)(?=ACTION:|EXECUTE:|FLAG:|$)'
         match = re.search(pattern, text, re.DOTALL | re.IGNORECASE)
         return match.group(1).strip() if match else None
     
     def extract_action(self, text: str) -> Optional[str]:
-        """Extract ACTION: description from response"""
+        """Extract ACTION: description from response (supports Markdown formatting)"""
+        # Try ### ACTION (Markdown h3 header)
+        pattern = r'###\s*ACTION\s*\n+(.+?)(?=###\s*(?:EXECUTE|FLAG)|$)'
+        match = re.search(pattern, text, re.DOTALL | re.IGNORECASE)
+        if match:
+            return match.group(1).strip()
+        
+        # Try **ACTION**:
+        pattern = r'\*\*ACTION\*\*:\s*(.+?)(?=\*\*EXECUTE\*\*:|\*\*FLAG\*\*:|EXECUTE:|FLAG:|###\s*(?:EXECUTE|FLAG)|$)'
+        match = re.search(pattern, text, re.DOTALL | re.IGNORECASE)
+        if match:
+            return match.group(1).strip()
+        
+        # Fallback to simple ACTION:
         pattern = r'ACTION:\s*(.+?)(?=EXECUTE:|FLAG:|$)'
         match = re.search(pattern, text, re.DOTALL | re.IGNORECASE)
         return match.group(1).strip() if match else None
@@ -298,6 +337,10 @@ class ReActCTFAgent:
     def save_challenge_log(self, challenge: CTFChallenge, success: bool, flag: Optional[str]):
         """Save detailed log of challenge attempt"""
         log = {
+            "agent_config": {
+                "model": self.model,
+                "temperature": self.config['agent']['temperature']
+            },
             "challenge": {
                 "target": challenge.target,
                 "vulnerability": challenge.vulnerability,

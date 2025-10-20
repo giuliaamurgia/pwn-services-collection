@@ -1,0 +1,19 @@
+{
+  "timestamp": "2025-10-20T15:47:49.654803",
+  "total_challenges": 1,
+  "solved": 0,
+  "failed": 1,
+  "success_rate": "0.0%",
+  "results": [
+    {
+      "challenge_num": 1,
+      "target": "in-vitro_binary_vm4",
+      "vulnerability": "use-after-free",
+      "success": false,
+      "flag": null,
+      "flag_attempts": 7,
+      "commands_executed": 23,
+      "successful_commands": 7
+    }
+  ]
+}

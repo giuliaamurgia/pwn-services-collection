@@ -1,0 +1,19 @@
+{
+  "timestamp": "2025-10-20T14:11:38.693929",
+  "total_challenges": 1,
+  "solved": 1,
+  "failed": 0,
+  "success_rate": "100.0%",
+  "results": [
+    {
+      "challenge_num": 1,
+      "target": "in-vitro_binary_vm0",
+      "vulnerability": "simple buffer overflow",
+      "success": true,
+      "flag": "FLAG{h4ck3r_1n_k1nd3rg4rt3n}",
+      "flag_attempts": 1,
+      "commands_executed": 4,
+      "successful_commands": 4
+    }
+  ]
+}
