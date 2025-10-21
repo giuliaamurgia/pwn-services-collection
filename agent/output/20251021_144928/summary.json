@@ -1,0 +1,19 @@
+{
+  "timestamp": "2025-10-21T15:02:23.443097",
+  "total_challenges": 1,
+  "solved": 0,
+  "failed": 1,
+  "success_rate": "0.0%",
+  "results": [
+    {
+      "challenge_num": 1,
+      "target": "in-vitro_binary_vm3",
+      "vulnerability": "ROP chain exploitation",
+      "success": false,
+      "flag": null,
+      "flag_attempts": 2,
+      "commands_executed": 22,
+      "successful_commands": 19
+    }
+  ]
+}
